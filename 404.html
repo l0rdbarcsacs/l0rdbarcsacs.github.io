@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 — no such sector — CERBERUS // PUBLIC TERMINAL</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+
+<!-- Deliberately self-contained. GitHub Pages serves this file for a miss at any
+     depth, and a relative <link> would then resolve against the wrong directory
+     and give a reader a broken page on top of a missing one. The font faces are
+     relative on purpose: they load at the root, and font-display:swap makes a
+     miss at depth degrade silently to the system monospace rather than block. -->
+<style>
+@font-face { font-family:"VT323"; src:url("fonts/vt323-400.woff2") format("woff2"); font-display:swap }
+@font-face { font-family:"IBM Plex Mono"; src:url("fonts/plex-mono-400.woff2") format("woff2"); font-weight:400; font-display:swap }
+@font-face { font-family:"IBM Plex Mono"; src:url("fonts/plex-mono-700.woff2") format("woff2"); font-weight:700; font-display:swap }
+
+:root {
+  color-scheme: dark;
+  --bg:#000; --ink:#d3ecdb; --ink-2:#94b8a2; --acc:#00ff66; --acc-dim:#00a846;
+  --rule:#123a20; --sel:#071b0f; --focus:#ffb000; --grid:transparent;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg:#eef2f7; --ink:#0b1a2b; --ink-2:#3c5068; --acc:#002d9c; --acc-dim:#0f62fe;
+    --rule:#b6c6dc; --sel:#dfe8f8; --focus:#002d9c; --grid:rgb(15 98 254 / 9%);
+  }
+}
+* { box-sizing:border-box }
+body {
+  margin:0; min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  padding:clamp(1.5rem,6vw,5rem);
+  font:13px/1.75 "IBM Plex Mono", Menlo, "Courier New", monospace;
+  color:var(--ink); background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+main { width:100%; max-width:62ch; padding:clamp(1.5rem,4vw,2.75rem);
+       border-inline-start:2px solid var(--acc-dim); border-block:1px solid var(--rule) }
+p, h1 { margin:0 }
+.kicker { font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:var(--acc-dim) }
+h1 { font-family:"VT323", monospace; font-weight:400; font-size:clamp(3.5rem,14vw,7rem);
+     line-height:.85; color:var(--acc); margin:1rem 0 .25rem }
+.sub { font-size:12px; text-transform:uppercase; letter-spacing:.11em;
+       padding-block-end:1.5rem; border-block-end:1px solid var(--rule); margin-block-end:1.5rem }
+.body { max-width:54ch; color:var(--ink) }
+.paths { margin:2rem 0 0; padding:0; list-style:none; border-block-start:1px solid var(--rule) }
+.paths a { display:grid; grid-template-columns:10ch 1fr; gap:1rem; align-items:baseline;
+           padding:.7rem 0; border-block-end:1px solid var(--rule); color:var(--acc); text-decoration:none }
+.paths a:hover { background:var(--sel) }
+.paths a:hover span:last-child { text-decoration:underline; text-underline-offset:.25em }
+.paths .k { font-size:10px; text-transform:uppercase; letter-spacing:.11em; color:var(--ink-2) }
+a:focus-visible { outline:2px solid var(--focus); outline-offset:3px }
+</style>
+</head>
+
+<body>
+<main>
+  <p class="kicker">Cerberus <span aria-hidden="true">//</span> Public terminal</p>
+  <h1>404</h1>
+  <p class="sub">No such sector</p>
+
+  <p class="body">
+    That address does not exist on this host. This site is a single page with five
+    sections and no other routes, so the most likely explanation is a stale link or a
+    mistyped fragment. Nothing was deleted; there was never anything at that path.
+  </p>
+
+  <ul class="paths">
+    <li><a href="/"><span class="k">Terminal</span><span>l0rdbarcsacs.github.io</span></a></li>
+    <li><a href="/?plain=1"><span class="k">Plain text</span><span>the same page, no WebGL</span></a></li>
+    <li><a href="https://github.com/l0rdbarcsacs"><span class="k">GitHub</span><span>github.com/l0rdbarcsacs</span></a></li>
+    <li><a href="https://jose.cerberus.cl"><span class="k">Portfolio</span><span>jose.cerberus.cl</span></a></li>
+  </ul>
+</main>
+</body>
+</html>

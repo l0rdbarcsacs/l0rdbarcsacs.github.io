@@ -1,0 +1,66 @@
+name: deploy
+
+# Rebakes the data from the GitHub API and publishes the site to Pages.
+#
+# The site is static with no runtime API calls, deliberately: a browser cannot be
+# given a token, and the contribution data that makes this account worth showing
+# only exists behind an authenticated query. So the data is fetched here, written
+# next to the page, and the page fetches its own files. The trade-off is that the
+# figures are as fresh as the last deploy — which is why the footer renders the
+# generation timestamp instead of implying the numbers are live.
+
+on:
+  push:
+    branches: [main]
+  schedule: [{cron: "47 6 * * *"}]     # 06:47 UTC ≈ 02:47 America/Santiago
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never let two deploys race; let a newer commit supersede an in-flight run.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+
+      - name: Bake data from the GitHub API
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+        run: node tools/bake.mjs
+
+      # The baked JSON is aggregate by construction, but it is generated from an
+      # authenticated query over private repositories and it is about to be
+      # published. Verify rather than trust.
+      - name: Privacy guard
+        env:
+          METRICS_TOKEN: ${{ secrets.METRICS_TOKEN }}
+          PRIVACY_DENYLIST: ${{ secrets.PRIVACY_DENYLIST }}
+        run: node tools/privacy-guard/cli.mjs 'data/*.json' 'index.html' 'src/**/*.mjs'
+
+      - name: Strip development-only files from the artifact
+        run: rm -rf tools .github node_modules
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: "."}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

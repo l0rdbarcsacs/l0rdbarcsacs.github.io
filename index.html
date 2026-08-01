@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-mode="full">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CERBERUS // PUBLIC TERMINAL — José Ignacio Concha Araya</title>
+<meta name="description" content="AI Engineer &amp; Tech Lead. Contribution volume, language distribution and shipped systems for l0rdbarcsacs, rendered from data baked daily out of the GitHub API.">
+<meta name="author" content="José Ignacio Concha Araya">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef2f7" media="(prefers-color-scheme: light)">
+
+<meta property="og:type" content="profile">
+<meta property="og:title" content="CERBERUS // PUBLIC TERMINAL">
+<meta property="og:description" content="AI Engineer &amp; Tech Lead — Santiago, Chile. Contribution volume, language distribution and shipped systems, rendered in WebGL from data baked daily out of the GitHub API.">
+<meta property="og:url" content="https://l0rdbarcsacs.github.io/">
+<meta name="twitter:card" content="summary">
+
+<link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/vt323-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="data/contributions.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles.css">
+
+<script>
+/* Mode is decided before first paint so the page never flashes a canvas it is
+   about to throw away. This is the cheap half of the decision — URL, stored
+   choice, reduced motion. src/plain.mjs owns the expensive half (probing for a
+   real WebGL2 context) and may downgrade to plain afterwards. Duplicated
+   deliberately: a module script cannot run early enough to prevent the flash. */
+(function () {
+  var url = new URL(location.href)
+  var q = url.searchParams.get("plain")
+  var stored = null
+  try { stored = localStorage.getItem("cerberus:mode") } catch (e) { stored = null }
+  var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
+  var mode =
+    q === "1" ? "plain" :
+    q === "0" ? "full" :
+    stored === "plain" || stored === "full" ? stored :
+    reduced ? "plain" : "full"
+  document.documentElement.dataset.mode = mode
+})()
+</script>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<canvas id="scene" class="scene" aria-hidden="true"></canvas>
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="chrome" role="banner">
+  <a class="chrome__brand" href="#intro">
+    <span class="chrome__mark">CERBERUS</span><span class="chrome__slash" aria-hidden="true">//</span><span class="chrome__sub">PUBLIC TERMINAL</span>
+  </a>
+
+  <nav class="chrome__nav" aria-label="Sections">
+    <ul>
+      <li><a href="#intro" data-nav="intro"><i aria-hidden="true">01</i><span>Intro</span></a></li>
+      <li><a href="#city" data-nav="city"><i aria-hidden="true">02</i><span>City</span></a></li>
+      <li><a href="#languages" data-nav="languages"><i aria-hidden="true">03</i><span>Languages</span></a></li>
+      <li><a href="#systems" data-nav="systems"><i aria-hidden="true">04</i><span>Systems</span></a></li>
+      <li><a href="#rig" data-nav="rig"><i aria-hidden="true">05</i><span>Rig</span></a></li>
+    </ul>
+  </nav>
+
+  <p class="chrome__telemetry" id="telemetry" aria-hidden="true">GL &middot; boot</p>
+
+  <a class="chrome__toggle" id="mode-toggle" href="?plain=1" rel="nofollow">
+    <span id="mode-toggle-label">Plain text</span>
+    <span class="u-sr">version &mdash; reloads the page and remembers your choice</span>
+  </a>
+</header>
+
+<div class="rail" aria-hidden="true">
+  <span class="rail__tick" data-rail="intro">01</span>
+  <span class="rail__tick" data-rail="city">02</span>
+  <span class="rail__tick" data-rail="languages">03</span>
+  <span class="rail__tick" data-rail="systems">04</span>
+  <span class="rail__tick" data-rail="rig">05</span>
+</div>
+
+<main id="main" tabindex="-1">
+
+  <!-- 01 ─────────────────────────────────────────────────────────────────── -->
+  <section id="intro" class="sec sec--intro" aria-labelledby="intro-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">01</span>Cerberus <span aria-hidden="true">//</span> Public terminal</p>
+
+      <h1 id="intro-h" class="display">José Ignacio<br>Concha Araya</h1>
+
+      <p class="role">AI&nbsp;Engineer &amp; Tech&nbsp;Lead <span class="sep" aria-hidden="true">·</span> Santiago, Chile</p>
+
+      <p class="lede">
+        I build AI systems that survive contact with production, not demos: a five-model
+        ensemble that prices copper in under 15&nbsp;ms, a Rust trading engine that retrains
+        on GPU every ten seconds, and multi-agent compliance pipelines that replace weeks of
+        manual regulatory review for Chilean banks. Physicist by training, systems engineer by
+        trade &mdash; I lead the team, design the architecture, and write the production code.
+        Almost all of it lives in private repositories, which is exactly the problem this page
+        exists to solve: the code stays closed, the volume does not.
+      </p>
+
+      <ul class="links" role="list">
+        <li><a href="https://jose.cerberus.cl"><span class="links__k">Portfolio</span><span class="links__v">jose.cerberus.cl</span></a></li>
+        <li><a href="https://cerberus.cl"><span class="links__k">Company</span><span class="links__v">cerberus.cl</span></a></li>
+        <li><a href="https://www.linkedin.com/in/jose-ignacio-concha-araya/"><span class="links__k">LinkedIn</span><span class="links__v">jose-ignacio-concha-araya</span></a></li>
+        <li><a href="https://github.com/l0rdbarcsacs"><span class="links__k">GitHub</span><span class="links__v">github.com/l0rdbarcsacs</span></a></li>
+      </ul>
+
+      <p class="note note--scroll">
+        Five sections. The geometry behind them is drawn from the same JSON the text is,
+        and every figure is regenerated daily. Nothing on this page is decorative.
+      </p>
+    </div>
+  </section>
+
+  <!-- 02 ─────────────────────────────────────────────────────────────────── -->
+  <section id="city" class="sec" aria-labelledby="city-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">02</span>Contribution city</p>
+      <h2 id="city-h" class="display display--sm">Contribution city</h2>
+
+      <p class="prose">
+        The twelve-month contribution calendar, extruded. One box per day on the same
+        53&nbsp;&times;&nbsp;7 grid GitHub uses &mdash; a column is a week, a row is a weekday.
+        Height is <span class="code">log1p(count) / log1p(p98)</span>: the 98th percentile by
+        nearest rank rather than the maximum, because one very heavy day would otherwise press
+        the rest of the year flat into the floor. Colour is driven by that same normalised
+        height instead of GitHub&rsquo;s quartile bucket, so the two can never disagree with
+        each other.
+      </p>
+
+      <p class="prose" id="city-honesty">
+        <span class="u-sr">Loading the contribution figures.</span>
+      </p>
+
+      <dl class="ledger" id="city-ledger" aria-label="Contribution figures for the last twelve months"></dl>
+
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="city-tab-cap">
+        <table class="data" id="city-months">
+          <caption id="city-tab-cap">
+            Contributions by month across the calendar window, including private repositories
+            in aggregate. <span class="cap-note">Peak day is the busiest single day in that month.</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col" class="num">Contributions</th>
+              <th scope="col" class="num">Active days</th>
+              <th scope="col" class="num">Peak day</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <noscript><p class="note">The monthly table and the figures above are read from <code>data/contributions.json</code> with JavaScript. With scripting off, that file is still plain JSON you can open directly.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 03 ─────────────────────────────────────────────────────────────────── -->
+  <section id="languages" class="sec" aria-labelledby="lang-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">03</span>Language distribution</p>
+      <h2 id="lang-h" class="display display--sm">Languages</h2>
+
+      <p class="prose" id="lang-intro"><span class="u-sr">Loading the language figures.</span></p>
+
+      <p class="prose prose--tight">
+        The bars are <strong>log-scaled</strong>, and they have to be: one language holds well
+        over ninety percent of the bytes, so a linear bar is a single full-width block and
+        eleven invisible ones. The exact linear share is in the table below the bars, where a
+        number belongs. Repository count is printed next to each language on purpose &mdash; it
+        measures breadth, which is usually what you are actually trying to infer, and bytes
+        measure only how much was typed.
+      </p>
+
+      <div class="bars" id="lang-bars" aria-hidden="true"></div>
+
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="lang-tab-cap">
+        <table class="data" id="lang-table">
+          <caption id="lang-tab-cap">
+            Bytes of source per language across every non-fork repository owned by this
+            account, public and private, with vendored third-party source excluded.
+            <span class="cap-note">Markup, notebooks and build files are not counted as languages.</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Language</th>
+              <th scope="col" class="num">Bytes</th>
+              <th scope="col" class="num">Share</th>
+              <th scope="col" class="num">Repositories</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <noscript><p class="note">The language table is read from <code>data/languages.json</code> with JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 04 ─────────────────────────────────────────────────────────────────── -->
+  <section id="systems" class="sec" aria-labelledby="sys-h">
+    <div class="pane pane--wide">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">04</span>Systems in orbit</p>
+      <h2 id="sys-h" class="display display--sm">Systems</h2>
+
+      <p class="prose">
+        Five things worth explaining. Every figure below is the same one published in the CV
+        and on the profile README &mdash; none of it was invented to make the visualisation
+        look busier. Select one to bring it to the front of the scene.
+      </p>
+
+      <div class="systems">
+        <div class="systems__list" id="sys-tabs" role="tablist" aria-label="Systems" aria-orientation="vertical"></div>
+        <div class="systems__panel" id="sys-panel" role="tabpanel" tabindex="0" aria-live="polite"></div>
+      </div>
+
+      <noscript><p class="note">The system detail panels are rendered from <code>src/systems.mjs</code> with JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 05 ─────────────────────────────────────────────────────────────────── -->
+  <section id="rig" class="sec" aria-labelledby="rig-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">05</span>The rig &amp; the route</p>
+      <h2 id="rig-h" class="display display--sm">Rig</h2>
+
+      <p class="prose">
+        Everything above is built, trained and benchmarked on hardware I own and tune myself.
+        The GPU numbers on this page are measured on the first row of this table, not quoted
+        from a datasheet.
+      </p>
+
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="rig-tab-cap">
+        <table class="data data--rig" id="rig-table">
+          <caption id="rig-tab-cap">Three machines: what each one is, and what it is for.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Node</th>
+              <th scope="col">Specification</th>
+              <th scope="col">Role</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 class="sub" id="timeline-h">Route</h3>
+      <ol class="timeline" id="timeline" aria-labelledby="timeline-h"></ol>
+
+      <noscript><p class="note">The rig table and route are rendered from <code>src/systems.mjs</code> with JavaScript.</p></noscript>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot" role="contentinfo">
+  <div class="pane pane--foot">
+    <p class="foot__gen" id="foot-gen">Figures are baked at deploy time.</p>
+    <p class="foot__src">
+      Source, data baker and deploy workflow:
+      <a href="https://github.com/l0rdbarcsacs/l0rdbarcsacs.github.io">github.com/l0rdbarcsacs/l0rdbarcsacs.github.io</a>
+    </p>
+    <p class="foot__note">
+      No analytics, no cookies, no third-party requests. The page fetches three JSON files
+      from its own origin and nothing else.
+    </p>
+  </div>
+</footer>
+
+<p class="fail" id="fail" hidden role="alert"></p>
+
+<script type="module" src="src/plain.mjs"></script>
+<script type="module" src="src/hud.mjs"></script>
+</body>
+</html>
