@@ -48,24 +48,24 @@
   --bg:        #000000;
   --bg-soft:   #050906;
 
-  /* Text. Ratios are against the darkest realistic pane composite, which is the
-     0.90 black scrim over the brightest colour the scene can paint (#7dffa8):
-     effective #0c1911. Against pure black every one of these is higher. */
-  --ink:       #d3ecdb;   /* body            14.4:1 worst case, 16.8:1 on black */
-  --ink-2:     #94b8a2;   /* meta, captions   8.3:1 worst case,  9.6:1 on black */
+  /* Text. Every ratio below is the WORST case, measured not assumed: the 0.93
+     pane scrim over the brightest colour the scene can emit (#7dffa8), with the
+     scanline grille composited on top. On plain black each is ~15% higher. */
+  --ink:       #d3ecdb;   /* body, lede           12.71:1 */
+  --ink-2:     #94b8a2;   /* meta, captions        7.39:1 — the dimmest text shipped */
 
-  --acc:       #00ff66;   /* phosphor        13.3:1 worst case */
-  --acc-dim:   #00a846;   /* phosphor dim     5.7:1 worst case — the floor      */
-  --acc-dark:  #003b16;   /* 1.6:1 — RULES AND FILLS ONLY, never text           */
+  --acc:       #00ff66;   /* links, figures       11.73:1 */
+  --acc-dim:   #00a846;   /* kickers, years        5.19:1 — the phosphor floor */
+  --acc-dark:  #003b16;   /* 1.6:1 — FILLS ONLY, never text */
   --acc-bright:#7dffa8;
-  --blue:      #4589ff;   /* 5.4:1 worst case */
-  --warn:      #ffb000;   /* 9.8:1 worst case */
+  --blue:      #4589ff;   /* numeric heads, axis   4.88:1 */
+  --warn:      #ffb000;   /* focus ring            8.75:1 */
 
   --rule:      #123a20;
   --rule-soft: #0c2415;
   --track:     #062112;
 
-  --pane:      rgb(0 0 0 / 90%);
+  --pane:      rgb(0 0 0 / 93%);
   --pane-edge: var(--acc-dim);
   --chrome:    rgb(0 0 0 / 94%);
   --sel:       #071b0f;
@@ -222,8 +222,13 @@ strong { font-weight: 700; color: var(--ink); }
 }
 
 @media (prefers-color-scheme: light) { .scanlines { display: none; } }
+/* Two ways to end up without a scene: this page decided not to start one, or
+   src/main.mjs started one and gave up. `no-webgl` is the class it sets on
+   <html> in that case; both paths must leave a complete document behind. */
 [data-mode="plain"] .scene,
-[data-mode="plain"] .scanlines { display: none; }
+[data-mode="plain"] .scanlines,
+.no-webgl .scene,
+.no-webgl .scanlines { display: none; }
 
 /* ── Chrome (header) ──────────────────────────────────────────────────────── */
 
@@ -553,6 +558,10 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
 
 .tablewrap {
   overflow-x: auto;
+  /* Makes the wrapper a query container so the caption can size against the
+     column it actually sits in, not the viewport. Deriving it from 100vw was
+     still ~20px too wide, because the content panel is narrower than the window. */
+  container-type: inline-size;
   margin-block: 2rem 0;
   border-block-start: 1px solid var(--rule);
 }
@@ -566,9 +575,17 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   text-align: start;
   font-size: var(--t-xs);
   line-height: 1.75;
-  color: var(--ink-2);
-  max-width: 62ch;
   padding-block: 1rem 1.25rem;
+  color: var(--ink-2);
+  /* A caption box is as wide as its table, and the rig table is deliberately
+     wider than a phone. Without this cap the caption is dragged off the right
+     edge of its own scroll container and half of it is unreadable until you
+     scroll a table you have not read yet. */
+  /* `width`, not `max-width`: a table-caption box sizes from the table, and
+     several engines ignore max-width on it entirely — which is why this caption
+     was still being cut mid-word at 390px. */
+  width: min(62ch, 100cqw);
+  box-sizing: border-box;
 }
 .data caption .cap-note { display: block; color: var(--ink-2); }
 .data th, .data td {
@@ -592,7 +609,11 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   font-weight: 400;
   color: var(--ink);
 }
-.data .num { text-align: end; padding-inline-end: 0; }
+/* Right-aligned columns previously had padding-inline-end: 0 AND inherited a zero
+   inline-start padding, so adjacent numeric headers butted together and read as one
+   word: "CONTRIBUTIONSACTIVE DAYSPEAK DAY". The gutter has to live on the leading
+   edge for end-aligned cells. */
+.data .num { text-align: end; padding-inline: 1.5rem 0; }
 .data th.num { text-align: end; }
 .data tbody tr:hover td, .data tbody tr:hover th { background: var(--sel); }
 .data tbody th .u-part {
@@ -718,7 +739,11 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
 .sysbtn[aria-selected="true"] .sysbtn__name { color: var(--hue, var(--acc)); }
 
 .systems__panel { padding: clamp(1.25rem, 2.6vw, 2rem); }
-.systems__panel:focus { outline: none; }
+/* No `:focus { outline: none }` here. The panel carries tabindex="0", so it is a
+   keyboard stop, and an equal-specificity `:focus` rule declared after the
+   `:focus-visible` block above wins on source order and silently removes the
+   only focus indicator on that stop. `:focus-visible` already withholds the ring
+   from a mouse click, which is all that rule was ever for. */
 .sysdet__name {
   font-family: var(--font-disp);
   font-weight: 400;

@@ -68,8 +68,11 @@
      events          `scene:select` (CustomEvent, detail {id, system}) is
                      dispatched on `document` when a SYSTEMS ORBIT node is
                      picked. `scene:stage` (detail {index, name}) on every stage
-                     change. Listening for `scene:focus` (detail {id}) selects a
-                     node from the DOM side.
+                     change. `scene:ready` (detail {tier, renderer}) once, when
+                     the scene is live and its listeners are attached — this file
+                     is imported dynamically, so anything that dispatched state
+                     at parse time must re-announce it here. Listening for
+                     `scene:focus` (detail {id}) selects a node from the DOM side.
      window.__scene  {ready, tier, fps, ...} — read by the verification step.
    ═══════════════════════════════════════════════════════════════════════════ */
 
@@ -188,7 +191,7 @@ const STAGE_ALIASES = {
 
 const CAM_AZ = [[0, 0.16], [1.15, 0.24], [1.6, 0.34], [2.0, 0.46], [2.4, 0.62], [2.8, 0.80], [3.2, 1.05], [4, 1.35], [5, 1.75]]
 const CAM_EL = [[0, 1.15], [1.15, 0.78], [1.6, 0.52], [2.0, 0.26], [2.4, 0.19], [2.8, 0.34], [3.2, 0.66], [4, 0.52], [5, 0.66]]
-const CAM_RAD = [[0, 60], [1.15, 47], [1.6, 41], [2.0, 34], [2.4, 28], [2.8, 22], [3.2, 13.5], [4, 13.0], [5, 17]]
+const CAM_RAD = [[0, 60], [1.15, 47], [1.6, 41], [2.0, 34], [2.4, 28], [2.8, 22], [3.2, 15.5], [4, 15.0], [5, 18]]
 const CAM_TY = [[0, 2.2], [1.15, 1.6], [2.0, 1.0], [2.6, 0.7], [3.2, 0.0], [5, 0.0]]
 
 /* Lateral offset of the look-at point. Zero for the city, which is symmetric and
@@ -482,9 +485,21 @@ async function boot() {
     // A slow idle drift so a stationary reader is never looking at a still.
     const drift = settle ? 0 : Math.sin(t * 0.07) * 0.03
 
+    /* `perspective` fixes the VERTICAL field of view, so a portrait viewport
+       shows proportionally less of the world horizontally — on a 390x844 phone
+       the systems camera framed for 16:9 cropped three of the five bodies off
+       the sides, which turns "five systems" into a picture of two. Backing the
+       camera off by the reciprocal of the aspect is the exact fit; the 0.8
+       exponent softens it, because a literal fit on a tall screen parks
+       everything in a small central band, and the cap stops a freak viewport
+       from pushing the camera into the far plane. CONTRIBUTION CITY is 53 units
+       long and still crops here — a 53:7 slab cannot be shown whole at 0.46
+       aspect without becoming a hairline, and a cropped year reads fine. */
+    const fit = clamp(Math.pow(1 / Math.min(1, vw / vh), 0.8), 1, 2.1)
+
     const azT = trackAt(CAM_AZ, p) + ptrDX * 0.10 + drift
     const elT = clamp(trackAt(CAM_EL, p) + ptrDY * 0.06, 0.06, 1.45)
-    const radT = trackAt(CAM_RAD, p) * (1 - ptrDY * 0.012)
+    const radT = trackAt(CAM_RAD, p) * fit * (1 - ptrDY * 0.012)
     const tyT = trackAt(CAM_TY, p)
     const txT = trackAt(CAM_TX, p)
 
@@ -725,7 +740,20 @@ async function boot() {
     if (reduced.matches) settleOnce()
   }, {once: true})
 
-  window.addEventListener("scroll", () => { if (reduced.matches) return }, {passive: true})
+  /* Under reduced motion there is no rAF loop, so nothing re-projects the camera
+     when the document moves: the still rendered at boot stays on screen for the
+     whole page and four of the five sections are read against the intro's core.
+     Re-settle instead — one settled frame per animation frame of scrolling, the
+     scene clock frozen at 7.5 s, no drift and no pointer parallax. That is a new
+     photograph per scroll position, not motion. */
+  let settleQueued = 0
+  window.addEventListener("scroll", () => {
+    if (!reduced.matches || settleQueued) return
+    settleQueued = requestAnimationFrame(() => {
+      settleQueued = 0
+      settleOnce()
+    })
+  }, {passive: true})
 
   document.addEventListener("visibilitychange", updateRunning)
 
@@ -774,7 +802,18 @@ async function boot() {
     degrade("context-lost")
   })
 
-  /* 12. Go. */
+  /* 12. Go.
+
+        `scene:ready` is announced because this module is imported DYNAMICALLY by
+        plain.mjs, while hud.mjs is a static <script type="module"> — so the HUD
+        has already dispatched its initial `scene:focus` by the time the listener
+        above exists, and the orbit would start with nothing selected while a
+        card is visibly highlighted. Anything holding DOM-side state re-announces
+        it here. */
+  document.dispatchEvent(new CustomEvent("scene:ready", {
+    detail: {tier: quality.tier, renderer: quality.renderer},
+  }))
+
   scene.reducedMotion = reduced.matches
   if (reduced.matches) {
     settleOnce()

@@ -299,8 +299,9 @@ function renderSystems() {
   list.append(...tabs)
 
   let current = -1
+  let syncing = false
 
-  function select(index, {focus = false} = {}) {
+  function select(index, {focus = false, echo = true} = {}) {
     if (index === current && focus === false) return
     current = index
     const s = SYSTEMS[index]
@@ -335,7 +336,21 @@ function renderSystems() {
     document.dispatchEvent(new CustomEvent("system:select", {
       detail: {id: s.id, index, system: s},
     }))
+    // src/main.mjs listens on `scene:focus` and answers on `scene:select`, so the
+    // two halves are bound both ways: picking a card moves the node in the scene,
+    // and picking the node in the scene moves the card. `echo` breaks the loop.
+    if (echo && !syncing)
+      document.dispatchEvent(new CustomEvent("scene:focus", {detail: {id: s.id}}))
   }
+
+  document.addEventListener("scene:select", e => {
+    const id = e?.detail?.id
+    const i = SYSTEMS.findIndex(s => s.id === id)
+    if (i < 0 || i === current) return
+    syncing = true
+    select(i, {echo: false})
+    syncing = false
+  })
 
   list.addEventListener("click", e => {
     const btn = e.target.closest(".sysbtn")
@@ -355,6 +370,16 @@ function renderSystems() {
     e.preventDefault()
     select(next, {focus: true})
   })
+
+  // src/main.mjs is imported dynamically by src/plain.mjs, so it registers its
+  // `scene:focus` listener AFTER this module has run — the initial selection
+  // below is dispatched into a void and the orbit starts with no node selected
+  // while S-01 is visibly highlighted here. main.mjs announces itself when it is
+  // live; re-send whatever is selected by then.
+  document.addEventListener("scene:ready", () => {
+    if (current >= 0)
+      document.dispatchEvent(new CustomEvent("scene:focus", {detail: {id: SYSTEMS[current].id}}))
+  }, {once: true})
 
   select(0)
   return select
@@ -476,12 +501,18 @@ function wireTelemetry() {
     return
   }
 
+  // src/main.mjs marks a degraded start by putting `no-webgl` on <html> rather
+  // than by throwing, so the readout has to watch for it as well as for a
+  // failed import.
+  const degraded = () => root.classList.contains("no-webgl")
+
   let last = 0
   const tick = now => {
     if (now - last > 400) {
       last = now
       const s = window.__scene
-      out.textContent = !s ? "GL · boot"
+      out.textContent = degraded() ? "Plain · no webgl"
+        : !s ? "GL · boot"
         : s.ready === false ? `GL · ${s.tier ?? "init"}`
         : `GL · ${s.tier ?? "ok"} · ${Math.round(s.fps ?? 0)} fps`
     }

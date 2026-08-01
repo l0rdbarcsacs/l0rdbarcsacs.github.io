@@ -157,7 +157,7 @@ void main(){
   v_col = a_col;
   v_sel = sel;
   v_hub = hub;
-  v_gain = mix(1.0, 0.34, hub) * (0.62 + 0.38 * pulse) * (1.0 + 1.5 * sel) * u_alpha;
+  v_gain = mix(1.0, 0.52, hub) * (0.62 + 0.38 * pulse) * (1.0 + 1.5 * sel) * u_alpha;
 }`
 
 const NODE_FS = `#version 300 es
@@ -217,6 +217,14 @@ export function createOrbit(gl, palette) {
 
   const idIndex = new Map(bodies.map(b => [b.id, b.index]))
 
+  /* Ink does not accumulate. Under the dark palette every one of these draws is
+     additive, so a path at 0.15 alpha crossed by four others builds to something
+     visible; under the light palette the same value is a single 15% wash of blue
+     over a white sheet and the orbits all but disappear — verified, they did.
+     The light variant therefore carries its own gain, exactly as palette.mjs
+     already does for the core's cold colour and for the same reason. */
+  const inkGain = palette.additive ? 1 : 2.8
+
   /* ── Programs ──────────────────────────────────────────────────────────── */
   const pathProg = createProgram(gl, PATH_VS, PATH_FS)
   const pathU = cacheUniforms(gl, pathProg, [
@@ -247,7 +255,12 @@ export function createOrbit(gl, palette) {
     meta[b.index * 2] = b.index
     meta[b.index * 2 + 1] = 0
   }
-  colours.set(palette.ringHot ?? palette.particleHot, n * 3)
+  /* The hub is phosphor, not the ring tint. Rendered in #cfe0ff it came out as a
+     warm grey smudge at the centre of the frame and read as dirt on the lens
+     rather than as the thing the five systems are orbiting. In the core's own
+     bright green it reads as the same object that returns, formed, one section
+     later — which is the point of putting anything at the origin at all. */
+  colours.set(palette.particleHot, n * 3)
   meta[n * 2] = -1
   meta[n * 2 + 1] = 1
 
@@ -334,7 +347,7 @@ export function createOrbit(gl, palette) {
       gl.useProgram(pathProg)
       gl.bindVertexArray(pathVao)
       gl.uniformMatrix4fv(pathU.u_viewProj, false, viewProj)
-      gl.uniform1f(pathU.u_alpha, alpha)
+      gl.uniform1f(pathU.u_alpha, alpha * inkGain)
       gl.uniform1f(pathU.u_wRef, wRef)
       gl.uniform1f(pathU.u_opacity, opacity)
       for (const b of bodies) {
@@ -356,7 +369,7 @@ export function createOrbit(gl, palette) {
       gl.uniformMatrix4fv(nodeU.u_viewProj, false, viewProj)
       gl.uniform1f(nodeU.u_selected, selIndex)
       gl.uniform1f(nodeU.u_time, time)
-      gl.uniform1f(nodeU.u_alpha, alpha)
+      gl.uniform1f(nodeU.u_alpha, alpha * inkGain)
       gl.uniform1f(nodeU.u_px, window.devicePixelRatio || 1)
       gl.uniform1f(nodeU.u_wRef, wRef)
       gl.uniform1f(nodeU.u_opacity, opacity)

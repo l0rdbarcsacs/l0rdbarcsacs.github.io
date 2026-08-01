@@ -164,10 +164,14 @@ export function detectQuality(gl) {
     const maxDpr = Math.sqrt(budget / area)
     // Never below 1: sub-1 backing stores are blurrier than any GPU saving is
     // worth, and on the low tier the particle cut has already done the work.
-    const out = Math.max(1, Math.min(capped, maxDpr))
-    // Quantise to 1/8 so a slow window drag does not reallocate every FBO on
-    // every fractional pixel of change.
-    return Math.round(out * 8) / 8
+    const out = Math.min(capped, maxDpr)
+    // Quantise DOWN to 1/8 so a slow window drag does not reallocate every FBO
+    // on every fractional pixel of change. Rounding to nearest would step back
+    // over the budget the line above just computed (1.84 -> 1.875), which is a
+    // small overshoot but an overshoot of the one number that exists to be a
+    // ceiling. Never below 1: a sub-1 backing store is blurrier than any GPU
+    // saving is worth, and the particle cut has already done that work.
+    return Math.max(1, Math.floor(out * 8) / 8)
   }
 
   return {
