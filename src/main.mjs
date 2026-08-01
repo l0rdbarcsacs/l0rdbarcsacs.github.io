@@ -167,15 +167,35 @@ const STAGE_ALIASES = {
    [k, k+1).
 
    The camera tracks are the load-bearing ones. They descend continuously —
-   radius 52 → 15.5, elevation 1.15 rad → 0.20 rad — so the whole page is one
+   radius 60 → 13.5, elevation 1.15 rad → 0.20 rad — so the whole page is one
    uninterrupted move from "high above an empty field" to "skimming the city" to
    "inside the orbit". There is no cut anywhere in this table, and the values are
-   damped on top of it, so even a jump-scroll to an anchor arrives as a glide. */
+   damped on top of it, so even a jump-scroll to an anchor arrives as a glide.
 
-const CAM_AZ = [[0, 1.15], [1, 0.92], [1.7, 0.66], [2.2, 0.52], [2.8, 0.62], [3.2, 0.95], [4, 1.35], [5, 1.78]]
-const CAM_EL = [[0, 1.15], [1, 0.72], [1.7, 0.40], [2.2, 0.20], [2.8, 0.30], [3.2, 0.40], [4, 0.34], [5, 0.60]]
-const CAM_RAD = [[0, 52], [1, 38], [1.7, 29], [2.2, 24], [2.8, 20], [3.2, 16.5], [4, 15.5], [5, 19]]
-const CAM_TY = [[0, 2.0], [1, 1.4], [2.2, 1.1], [2.8, 0.6], [3.2, 0.0], [5, 0.0]]
+   THE AZIMUTH OVER THE CITY IS SMALL ON PURPOSE, and this was got wrong first
+   time. CONTRIBUTION CITY is 53 world units long and 7 deep. At an azimuth of
+   0.64 rad the eye's own x lands at 15.7 — INSIDE the slab — so the camera ends
+   up standing over the middle of its own subject, the near end falls out of the
+   bottom-right corner, the far end vanishes to a point, and half the frame is
+   empty black. A long, shallow subject has to be shot close to face-on: the
+   azimuth stays under ~0.5 rad for the whole city stage and only opens up once
+   the towers have started to fade, when it is turning to face the orbit instead.
+
+   The radii follow from the same geometry. At a 50° vertical fov and a 16:9
+   frame the visible half-width is 0.83x the camera distance, so a 26.5-unit half
+   slab needs ~32 units to fit whole and less than that to overflow the frame
+   deliberately — which is exactly what the low pass at p=2.4 is doing. */
+
+const CAM_AZ = [[0, 0.16], [1.15, 0.24], [1.6, 0.34], [2.0, 0.46], [2.4, 0.62], [2.8, 0.80], [3.2, 1.05], [4, 1.35], [5, 1.75]]
+const CAM_EL = [[0, 1.15], [1.15, 0.78], [1.6, 0.52], [2.0, 0.26], [2.4, 0.19], [2.8, 0.34], [3.2, 0.66], [4, 0.52], [5, 0.66]]
+const CAM_RAD = [[0, 60], [1.15, 47], [1.6, 41], [2.0, 34], [2.4, 28], [2.8, 22], [3.2, 13.5], [4, 13.0], [5, 17]]
+const CAM_TY = [[0, 2.2], [1.15, 1.6], [2.0, 1.0], [2.6, 0.7], [3.2, 0.0], [5, 0.0]]
+
+/* Lateral offset of the look-at point. Zero for the city, which is symmetric and
+   fills the frame anyway; negative through the orbit stage, which pushes the
+   whole system right of centre and leaves the left third for the section's own
+   type — the same composition the hero uses. */
+const CAM_TX = [[0, 0], [2.6, 0], [3.2, -1.7], [4.1, -1.2], [5, 0]]
 
 /* Scene weights. Every pair overlaps — no scene reaches 0 before its successor
    has started, which is what keeps the transitions dissolves rather than cuts. */
@@ -200,6 +220,13 @@ const CORE_MORPH = [[0, 1], [0.55, 0.97], [1.15, 0.22], [3.7, 0.22], [4.4, 1], [
 const CORE_X = [[0, 0.30], [1, 0.22], [3.9, 0.10], [4.6, 0], [5, 0]]
 const CORE_Y = [[0, 0.05], [1, 0.18], [4.2, -0.04], [5, -0.04]]
 const CORE_ZOOM = [[0, 1], [1, 0.7], [3.9, 0.5], [4.5, 0.86], [5, 0.9]]
+
+/* Bloom is scaled DOWN over CONTRIBUTION CITY. Everywhere else the scene is
+   additive points on black, where the 6-tap bloom is the whole look; the city is
+   371 solid, flat-shaded boxes whose tops already carry an emissive term, and at
+   full bloom the tallest weeks clip to white and take the colour ramp with them.
+   Half the bloom keeps the towers reading as green at both ends of the ramp. */
+const BLOOM_GAIN = [[0, 1], [0.9, 1], [1.3, 0.5], [2.5, 0.5], [3.0, 1], [5, 1]]
 
 const FOV = 0.87            // 50°
 const LOOP = 26             // seconds; the hero's periodic terms wrap on this
@@ -421,6 +448,7 @@ async function boot() {
   let camEl = trackAt(CAM_EL, p)
   let camRad = trackAt(CAM_RAD, p)
   let camTy = trackAt(CAM_TY, p)
+  let camTx = trackAt(CAM_TX, p)
   let t = 0
   let stageIndex = Math.min(STAGES - 1, Math.floor(p))
   let stageChangedAt = -10
@@ -454,24 +482,27 @@ async function boot() {
     // A slow idle drift so a stationary reader is never looking at a still.
     const drift = settle ? 0 : Math.sin(t * 0.07) * 0.03
 
-    const azT = trackAt(CAM_AZ, p) + ptrDX * 0.13 + drift
-    const elT = clamp(trackAt(CAM_EL, p) + ptrDY * 0.07, 0.06, 1.45)
+    const azT = trackAt(CAM_AZ, p) + ptrDX * 0.10 + drift
+    const elT = clamp(trackAt(CAM_EL, p) + ptrDY * 0.06, 0.06, 1.45)
     const radT = trackAt(CAM_RAD, p) * (1 - ptrDY * 0.012)
     const tyT = trackAt(CAM_TY, p)
+    const txT = trackAt(CAM_TX, p)
 
     if (settle) {
       camAz = azT
       camEl = elT
       camRad = radT
       camTy = tyT
+      camTx = txT
     } else {
       camAz = damp(camAz, azT, 6, dt)
       camEl = damp(camEl, elT, 6, dt)
       camRad = damp(camRad, radT, 5, dt)
       camTy = damp(camTy, tyT, 5, dt)
+      camTx = damp(camTx, txT, 5, dt)
     }
 
-    const target = [0, camTy, 0]
+    const target = [camTx, camTy, 0]
     const eye = Mat4.orbitEye(camAz, camEl, camRad, target)
     const viewProj = Mat4.multiply(
       Mat4.perspective(FOV, vw / vh, 0.5, 320),
@@ -522,7 +553,10 @@ async function boot() {
     const rise = trackAt(CITY_RISE, p)
 
     // Halo tint: full phosphor everywhere except across the languages transit.
-    const langMix = smooth(1.9, 2.7, p) * (1 - smooth(3.3, 4.0, p))
+    // The window is tight — it opens as the city starts to recede and is shut
+    // again before SYSTEMS ORBIT arrives, which has its own five colours and
+    // does not want a blue wash behind them.
+    const langMix = smooth(1.7, 2.4, p) * (1 - smooth(2.7, 3.15, p))
     for (let i = 0; i < 3; i++)
       bgPal.bgGlow[i] = haloBase[i] + (langRgb[i] - haloBase[i]) * langMix * 0.55
 
@@ -584,7 +618,7 @@ async function boot() {
       grainFrame = (grainFrame + 1) % 233280
       crt.composite(tex, {
         crt: palette.crt,
-        bloom: palette.bloom * quality.post.bloom,
+        bloom: palette.bloom * quality.post.bloom * trackAt(BLOOM_GAIN, p),
         barrel: palette.barrel * quality.post.barrel * 1.6,
         // A short brightness surge when a stage flips — a tube reacting to a
         // change of signal. Decays in under a second and never repeats.

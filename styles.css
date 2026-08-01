@@ -646,15 +646,22 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   font-variant-numeric: tabular-nums;
   text-align: end;
 }
-.bar__axis {
+/* The axis legend spans the whole row, not just the track column: squeezed into
+   the track it wrapped every label onto two lines. */
+.bars__axis {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  grid-column: 2;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 0.75rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid var(--rule);
   font-size: var(--t-2xs);
   letter-spacing: 0.08em;
   color: var(--blue);
-  padding-block-start: 0.5rem;
+  font-variant-numeric: tabular-nums;
 }
+.bars__axis span { white-space: nowrap; }
 
 /* ── Systems ──────────────────────────────────────────────────────────────── */
 

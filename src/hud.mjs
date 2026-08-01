@@ -254,13 +254,10 @@ function renderLanguages(data) {
       el("span", {class: "bar__meta", text: `${bytes(l.bytes)} · ${l.repos} repo${l.repos === 1 ? "" : "s"}`}),
     ))
   }
-  bars.append(el("div", {class: "bar"},
-    el("span", {}),
-    el("div", {class: "bar__axis"},
-      el("span", {text: `${bytes(10 ** lo)}`}),
-      el("span", {text: "log scale · one tick per decade"}),
-      el("span", {text: `${bytes(maxB)}`}),
-    ),
+  bars.append(el("div", {class: "bars__axis"},
+    el("span", {text: bytes(10 ** lo)}),
+    el("span", {text: "log scale · one tick per decade"}),
+    el("span", {text: bytes(maxB)}),
   ))
 
   const body = $("#lang-table tbody")

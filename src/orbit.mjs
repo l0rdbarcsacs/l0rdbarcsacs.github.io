@@ -40,11 +40,12 @@ import {SYSTEMS} from "./systems.mjs"
 const ORBIT_SCALE = 2.55
 
 /** `tilt` in systems.mjs is a small signed number in ±0.3. Read literally as
- *  radians it is a 6°–17° inclination, which at these radii is under a node
- *  diameter of vertical separation — the orbits stack into one flat disc. The
- *  gain spreads them to 15°–45°, which is where five ellipses stop overlapping
- *  and start reading as a system. */
-const INC_GAIN = 2.6
+ *  radians it is a 6°–17° inclination, and at 2.6x it is still not enough:
+ *  rendered, the flatter orbits came out as dead-straight lines across the frame
+ *  and the set read as a spirograph rather than as a system. 3.2 spreads them to
+ *  18°–62°, which is where every ellipse stays an ellipse from the stage camera
+ *  and the five of them visibly nest instead of stacking. */
+const INC_GAIN = 3.2
 
 /** Radians per second per unit of `speed`. The slowest body takes ~92 s to come
  *  round; the fastest ~30 s. Anything quicker turns a background layer into
@@ -100,10 +101,13 @@ void main(){
 
   // fract() of a negative is its positive complement in GLSL, so this is 0 just
   // BEHIND the body and races to 1 the long way round in front of it — the tail
-  // trails, it does not lead.
+  // trails, it does not lead. The exponent is what sets how much of the ellipse
+  // is lit: at 7 the tail was a spark on the node and the rest of the path was a
+  // hairline, at 4.5 roughly a third of each orbit carries light and the ring
+  // reads as a swept path.
   float d = fract((u_head - th) / TAU);
-  float tail = pow(1.0 - d, 7.0);
-  v_a = (0.075 + 0.52 * tail) * (1.0 + 0.85 * u_sel) * u_alpha;
+  float tail = pow(1.0 - d, 4.5);
+  v_a = (0.15 + 0.85 * tail) * (1.0 + 0.85 * u_sel) * u_alpha;
 }`
 
 const PATH_FS = `#version 300 es
@@ -147,8 +151,8 @@ void main(){
   float persp = clamp(u_wRef / max(gl_Position.w, 0.001), 0.40, 2.4);
   float pulse = 0.85 + 0.15 * sin(u_time * 1.7 + idx * 2.4);
 
-  float base = mix(15.0, 44.0, hub);
-  gl_PointSize = u_px * (base + 18.0 * sel) * persp * pulse;
+  float base = mix(28.0, 64.0, hub);
+  gl_PointSize = u_px * (base + 26.0 * sel) * persp * pulse;
 
   v_col = a_col;
   v_sel = sel;
@@ -170,11 +174,11 @@ void main(){
   // Wide soft halo plus a tight nucleus — the same two-term sprite the core
   // particles use, so a node reads as the same species of light as the rest of
   // the scene rather than as a UI dot pasted on top.
-  float halo = pow(1.0 - d, 2.6) * 0.52;
-  float core = pow(max(0.0, 1.0 - d * 3.1), 4.0) * 0.95 * (1.0 - v_hub * 0.55);
+  float halo = pow(1.0 - d, 1.7) * 0.42;
+  float core = pow(max(0.0, 1.0 - d * 2.6), 4.0) * 1.0 * (1.0 - v_hub * 0.55);
   // Selection is a thin annulus, not just more brightness: brightness alone is
   // ambiguous next to the pulse, a ring is not.
-  float ring = v_sel * (1.0 - smoothstep(0.0, 0.085, abs(d - 0.66))) * 0.9;
+  float ring = v_sel * (1.0 - smoothstep(0.0, 0.055, abs(d - 0.70))) * 0.9;
   vec3 c = mix(v_col, vec3(1.0), clamp(core * 0.55, 0.0, 0.6));
   frag = vec4(c, clamp((halo + core + ring) * v_gain, 0.0, 1.0) * u_opacity);
 }`
