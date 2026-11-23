@@ -16,6 +16,8 @@ src/city.mjs  the contribution calendar as instanced geometry
 src/main.mjs  scroll-driven scene state machine
 tools/        data baking and the privacy guard
 data/         baked JSON, regenerated on every deploy
+cv/           the published current CV — professional export, hidden ATS/LLM
+              keyword blocks stripped before publication
 ```
 
 Degraded paths are first-class, not afterthoughts: `?plain=1`, `prefers-reduced-motion`

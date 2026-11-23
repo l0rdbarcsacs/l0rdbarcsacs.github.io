@@ -1,72 +1,73 @@
 /* The systems that orbit the core. Hand-authored, not derived: these are the
-   things worth explaining, and every figure here is the same one published in the
-   CV and on the profile README. Nothing is invented for the visualisation. */
+   things worth explaining. Every figure comes from the audited project data on
+   jose.cerberus.cl (src/data/profile.ts); nothing is invented for the
+   visualisation. */
 
 export const SYSTEMS = [
   {
-    id: "aeon",
-    name: "AEON-COPPER",
-    kind: "Real-time price prediction",
+    id: "prescience",
+    name: "CERBERUS PRESCIENCE",
+    kind: "Multi-tenant market OS",
     orbit: 1.00,
     speed: 0.62,
     tilt: 0.10,
     hue: "#00ff66",
     summary:
-      "Copper priced for trading desks in under 15 ms. A five-model deep-learning ensemble over 80+ features — news sentiment, HMM regime detection, conformal prediction intervals.",
-    metrics: [["latency", "~15 ms"], ["features", "80+"], ["models", "5"]],
-    stack: ["TensorFlow 2.21", "PyTorch 2.11", "Rust", "ONNX", "SpacetimeDB", "CUDA"],
+      "A SaaS market platform: a multi-tenant position book with FIFO ledger and per-leg valuation, market planes for macro, breadth, sectors and systemic risk, and a per-ticker surface with GPU forecasts, gamma exposure and risk-neutral densities. Cold data ships with its basis_status and reason — never a fabricated value.",
+    metrics: [["API routes", "59"], ["MCP tools", "67"], ["test modules", "172"]],
+    stack: ["Python", "FastAPI", "TimescaleDB", "Chronos-2", "Astro 7", "MCP"],
   },
   {
-    id: "hft",
-    name: "CERBERUS HFT",
-    kind: "AI-driven trading engine",
+    id: "compliance",
+    name: "CERBERUS COMPLIANCE",
+    kind: "Chilean regulatory warehouse",
     orbit: 1.34,
     speed: 0.44,
     tilt: -0.22,
-    hue: "#7dffa8",
+    hue: "#4589ff",
     summary:
-      "84 Chilean and international instruments tracked live. A GPU LSTM via burn-cuda fused with Kalman-filter and Ornstein-Uhlenbeck estimators, retraining every 10 seconds. Rust, for the latency floor.",
-    metrics: [["instruments", "84"], ["retrain", "10 s"], ["language", "Rust"]],
-    stack: ["Rust 1.94", "burn-cuda", "SpacetimeDB v2", "Astro", "Lightweight Charts"],
+      "Ingests and serves the Chilean regulatory corpus — CMF filings, IFRS statements, SII data and OFAC/UN/EU sanctions — over Postgres + pgvector, TimescaleDB and Qdrant. Telar answers cite-or-refuse: when the corpus does not support a claim, it says so instead of guessing. The same surface ships as REST /v1, a Python SDK and a 97-tool MCP server.",
+    metrics: [["essential facts", "22,935"], ["IFRS rows", "2.25M"], ["MCP tools", "97"]],
+    stack: ["Python", "FastAPI", "pgvector", "Qdrant", "Celery", "LangGraph"],
   },
   {
-    id: "cmf",
-    name: "CMF COMPLIANCE",
-    kind: "Multi-agent regulatory review",
+    id: "sdk",
+    name: "COMPLIANCE SDK",
+    kind: "Typed Python client",
     orbit: 1.68,
     speed: 0.33,
     tilt: 0.30,
-    hue: "#4589ff",
+    hue: "#00d9ff",
     summary:
-      "Five specialised verifiers — capital ratios, cybersecurity, FinTech law — orchestrated through LangGraph across 11 containers. Replaces weeks of manual document review for Chilean banks.",
-    metrics: [["verifiers", "5"], ["containers", "11"], ["domain", "RegTech"]],
-    stack: ["Amazon Bedrock", "LangGraph", "Qdrant", "PostgreSQL 17", "Redis 8.2"],
+      "The official Python client for the compliance API: 120 endpoints across 48 typed resource modules, sync and async, cursor pagination across three dialects, retries and RFC 7807 errors. A drift test diffs the SDK surface against the live OpenAPI document, so the client cannot silently fall behind the API. Published on PyPI with py.typed.",
+    metrics: [["endpoints", "120"], ["resources", "48"], ["coverage gate", "95%"]],
+    stack: ["Python", "httpx", "Pydantic v2", "mypy strict", "PyPI"],
   },
   {
-    id: "autoresearch",
-    name: "AUTORESEARCH",
-    kind: "Self-directed ML agent",
+    id: "market",
+    name: "MARKET-STATE ENGINE",
+    kind: "84 instruments at 1 s",
     orbit: 2.02,
     speed: 0.26,
     tilt: -0.14,
     hue: "#ffb000",
     summary:
-      "An agent that runs its own experiments: writes the code, trains, evaluates, iterates. Roughly 12 experiments an hour and 100 overnight, unattended, on a single consumer GPU.",
-    metrics: [["exp / hour", "~12"], ["overnight", "~100"], ["GPU", "RTX 3070"]],
-    stack: ["PyTorch 2.11", "CUDA", "Muon + AdamW"],
+      "A Rust scraper publishes 84 Chilean and international instruments every second to SpacetimeDB; a shared LSTM trains on burn-cuda and blends with Kalman, Ornstein-Uhlenbeck and regime heuristics; an Astro dashboard renders the result. It nowcasts a 300-second horizon and stops there — no order execution, no sizing, no broker: signals, not trades.",
+    metrics: [["instruments", "84"], ["ingest tick", "1 s"], ["horizon", "300 s"]],
+    stack: ["Rust", "burn-cuda", "SpacetimeDB", "Astro 5", "LSTM"],
   },
   {
-    id: "luxtts",
-    name: "LUXTTS",
-    kind: "Local voice synthesis",
+    id: "foundry",
+    name: "AGENT FOUNDRY",
+    kind: "Declarative agent factory",
     orbit: 2.36,
     speed: 0.20,
     tilt: 0.19,
     hue: "#ff00aa",
     summary:
-      "Voice cloning at 150x real time in under 1 GB of VRAM, 48 kHz output, entirely local. No cloud, no audio leaving the machine.",
-    metrics: [["speed", "150x RT"], ["VRAM", "<1 GB"], ["output", "48 kHz"]],
-    stack: ["Transformers", "ONNX Runtime"],
+      "One company.yaml declares roles, tools and escalation paths; the pipeline builds, evaluates and deploys an ADK agent tree to Vertex AI Agent Runtime. Its first deployment, HAL 9000-CS, orchestrates nine specialists over a 1,265-document corpus, with a deterministic protocol auditor that uses no LLM and no network.",
+    metrics: [["specialists", "9"], ["grounded docs", "1,265"], ["environments", "2"]],
+    stack: ["google-adk", "Vertex AI", "A2A", "BigQuery", "Python"],
   },
 ]
 
@@ -83,4 +84,5 @@ export const TIMELINE = [
   {year: "2023", label: "CTO & AI Engineering Lead", org: "Cerberus Soluciones"},
   {year: "2024", label: "Sr. AI Solutions Architect", org: "Tooxs"},
   {year: "2025", label: "Sr. Tech Lead & AI Integration Architect", org: "Open Source Integrators"},
+  {year: "2026", label: "AI Engineer", org: "Mallplaza"},
 ]
