@@ -1,12 +1,7 @@
-/* hud.mjs — everything on this page that is made of text.
+/* hud.mjs — GitHub figures and interactive system details.
 
-   The scene is optional; this is not. Every figure the page states is read from
-   the same JSON the renderer reads, at runtime, so the document and the geometry
-   can never disagree — and so a stale deploy is visible as a stale timestamp
-   rather than as a number quietly rotting inside the markup.
-
-   Nothing here is hard-coded from a screenshot of the API. Where the data cannot
-   support a claim, the copy says so instead of rounding the claim into existence.
+   The contribution and language figures use the same runtime JSON as the
+   scene. Editorial profile data is baked separately at build time.
 
    Events dispatched on `document`, for the renderer to subscribe to:
      system:select   {id, index, system}   a system card was chosen
@@ -14,7 +9,7 @@
      hud:ready       {contributions, languages, meta}
 */
 
-import {SYSTEMS, RIG, TIMELINE} from "./systems.mjs"
+import {SYSTEMS} from "./systems.mjs"
 
 const $ = sel => document.querySelector(sel)
 const root = document.documentElement
@@ -331,6 +326,7 @@ function renderSystems() {
       el("ul", {class: "stack", role: "list", "aria-labelledby": `stack-${s.id}`},
         s.stack.map(t => el("li", {text: t})),
       ),
+      el("a", {class: "sysdet__case", href: s.caseStudy.href, text: `Case study: ${s.caseStudy.title}`}),
     )
 
     document.dispatchEvent(new CustomEvent("system:select", {
@@ -382,33 +378,8 @@ function renderSystems() {
   }, {once: true})
 
   select(0)
-  return select
-}
-
-/* ── 05 · Rig ──────────────────────────────────────────────────────────────── */
-
-function renderRig() {
-  const body = $("#rig-table tbody")
-  clear(body)
-  for (const r of RIG) {
-    body.append(el("tr", {},
-      el("th", {scope: "row", text: r.node}),
-      el("td", {text: r.spec}),
-      el("td", {text: r.role}),
-    ))
-  }
-
-  const line = $("#timeline")
-  clear(line)
-  for (const t of TIMELINE) {
-    line.append(el("li", {},
-      el("span", {class: "timeline__year", text: t.year}),
-      el("span", {},
-        el("span", {class: "timeline__label", text: t.label}),
-        el("span", {class: "timeline__org", text: t.org}),
-      ),
-    ))
-  }
+  $("#systems-interactive").hidden = false
+  $("#systems-static").hidden = true
 }
 
 /* ── Footer ────────────────────────────────────────────────────────────────── */
@@ -526,7 +497,6 @@ function wireTelemetry() {
 /* ── Boot ──────────────────────────────────────────────────────────────────── */
 
 renderSystems()
-renderRig()
 wireScrollspy()
 wireTelemetry()
 

@@ -439,6 +439,11 @@ main:focus { outline: none; }
   color: var(--ink);
 }
 
+.current-roles {
+  margin-block-start: 0.9rem;
+  color: var(--ink-2);
+}
+
 .prose {
   font-size: var(--t-base);
   line-height: 1.9;
@@ -693,6 +698,13 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   border: 1px solid var(--rule);
 }
 .systems__list { border-inline-end: 1px solid var(--rule); }
+.systems[hidden] { display: none; }
+.systems__fallback li {
+  padding-block: 1.25rem;
+  border-block-start: 1px solid var(--rule);
+}
+.systems__fallback .sysdet__summary { margin-block-start: 0.65rem; }
+.systems__fallback .sysdet__metrics { margin-block-end: 0; }
 
 .sysbtn {
   display: block;
@@ -792,6 +804,12 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   line-height: 1.1;
   color: var(--ink);
 }
+.sysdet__case {
+  display: inline-block;
+  margin-block-start: 1.25rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .sysdet__stacklabel {
   font-size: var(--t-2xs);
   text-transform: uppercase;
@@ -876,6 +894,9 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
 
 @media (max-width: 60rem) {
   :root { --rail: 0rem; }
+  .chrome { gap: 0.75rem; }
+  .chrome__telemetry, .chrome__nav a i { display: none; }
+  .chrome__nav a { padding-inline: 0.4rem; }
   .rail { display: none; }
   .systems { grid-template-columns: minmax(0, 1fr); }
   .systems__list { border-inline-end: 0; border-block-end: 1px solid var(--rule); }
@@ -885,16 +906,27 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
 
 @media (max-width: 46rem) {
   :root { --chrome-h: 3rem; }
-  .chrome { gap: 0.5rem; }
-  .chrome__sub, .chrome__slash, .chrome__telemetry { display: none; }
-  .chrome__nav a { padding: 0.3rem 0.35rem; }
+  .chrome { gap: 0.25rem; padding-inline: 1rem; }
+  .chrome__sub, .chrome__slash { display: none; }
+  .chrome__nav ul { gap: 0; }
+  .chrome__nav a { padding: 0.3rem clamp(0.15rem, 0.9vw, 0.35rem); }
   .chrome__nav a span { display: none; }
-  .chrome__nav a i { font-size: var(--t-xs); }
+  .chrome__nav a i { display: inline; font-size: var(--t-xs); }
+  .chrome__toggle {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-block-size: 2.75rem;
+    padding-inline: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+  .chrome__toggle:focus-visible { outline-offset: -3px; }
   .sec { min-height: 0; padding-block: clamp(4rem, 9vh, 7rem); }
   .sec--intro { padding-block-start: calc(var(--chrome-h) + 3.5rem); }
   .pane { padding-inline: clamp(1rem, 4vw, 1.5rem); }
   .display { font-size: clamp(2.9rem, 13vw, 4.5rem); }
   .ledger { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  .profile-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ledger dd { font-size: 2rem; }
 }
 

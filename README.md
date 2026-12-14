@@ -15,10 +15,12 @@ src/scenes/   WebGL2 modules shared with the profile hero (gl, crt, backdrop,
 src/city.mjs  the contribution calendar as instanced geometry
 src/main.mjs  scroll-driven scene state machine
 tools/        data baking and the privacy guard
-data/         baked JSON, regenerated on every deploy
-cv/           the published current CV — professional export, hidden ATS/LLM
-              keyword blocks stripped before publication
+data/         contribution data regenerated on deploy, plus the reviewed portfolio.json
+cv/           two-page English CV, identical to the published portfolio PDF
 ```
+
+After receiving a new `data/portfolio.json` and CV from the portfolio, run
+`node tools/sync-profile.mjs` to update the static document and interactive systems together.
 
 Degraded paths are first-class, not afterthoughts: `?plain=1`, `prefers-reduced-motion`
 and a missing WebGL2 context each render the same complete document.
