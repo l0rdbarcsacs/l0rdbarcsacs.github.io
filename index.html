@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mode="full">
+<html lang="en" data-mode="plain">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,29 +58,29 @@
     <span class="chrome__mark">CERBERUS</span><span class="chrome__slash" aria-hidden="true">//</span><span class="chrome__sub">PUBLIC TERMINAL</span>
   </a>
 
-  <nav class="chrome__nav" aria-label="Sections">
-    <ul>
-      <li><a href="#intro" data-nav="intro" aria-label="Intro"><i aria-hidden="true">01</i><span>Intro</span></a></li>
-      <li><a href="#city" data-nav="city" aria-label="City"><i aria-hidden="true">02</i><span>City</span></a></li>
-      <li><a href="#languages" data-nav="languages" aria-label="Languages"><i aria-hidden="true">03</i><span>Languages</span></a></li>
-      <li><a href="#systems" data-nav="systems" aria-label="Systems"><i aria-hidden="true">04</i><span>Systems</span></a></li>
-      <li><a href="#rig" data-nav="rig" aria-label="Rig"><i aria-hidden="true">05</i><span>Rig</span></a></li>
-    </ul>
-  </nav>
-
-  <p class="chrome__telemetry" id="telemetry" aria-hidden="true">GL &middot; boot</p>
-
-  <a class="chrome__toggle" id="mode-toggle" href="?plain=1" rel="nofollow">
+  <a class="chrome__toggle" id="mode-toggle" href="?plain=1" rel="nofollow" hidden>
     <span id="mode-toggle-label">Plain text</span>
     <span class="u-sr">version &mdash; reloads the page and remembers your choice</span>
   </a>
+
+  <nav class="chrome__nav" aria-label="Sections">
+    <ul role="list">
+      <li><a href="#intro" data-nav="intro"><i aria-hidden="true">01</i>Intro</a></li>
+      <li><a href="#systems" data-nav="systems"><i aria-hidden="true">02</i>Systems</a></li>
+      <li><a href="#city" data-nav="city"><i aria-hidden="true">03</i>City</a></li>
+      <li><a href="#languages" data-nav="languages"><i aria-hidden="true">04</i>Languages</a></li>
+      <li><a href="#rig" data-nav="rig"><i aria-hidden="true">05</i>Rig</a></li>
+    </ul>
+  </nav>
+
+  <p class="chrome__telemetry" id="telemetry" aria-hidden="true" hidden>GL &middot; boot</p>
 </header>
 
 <div class="rail" aria-hidden="true">
   <span class="rail__tick" data-rail="intro">01</span>
-  <span class="rail__tick" data-rail="city">02</span>
-  <span class="rail__tick" data-rail="languages">03</span>
-  <span class="rail__tick" data-rail="systems">04</span>
+  <span class="rail__tick" data-rail="systems">02</span>
+  <span class="rail__tick" data-rail="city">03</span>
+  <span class="rail__tick" data-rail="languages">04</span>
   <span class="rail__tick" data-rail="rig">05</span>
 </div>
 
@@ -128,95 +128,9 @@
   </section>
 
   <!-- 02 ─────────────────────────────────────────────────────────────────── -->
-  <section id="city" class="sec" aria-labelledby="city-h">
-    <div class="pane">
-      <p class="kicker"><span class="kicker__idx" aria-hidden="true">02</span>Contribution city</p>
-      <h2 id="city-h" class="display display--sm">Contribution city</h2>
-
-      <p class="prose">
-        The twelve-month contribution calendar, extruded. One box per day on the same
-        53&nbsp;&times;&nbsp;7 grid GitHub uses &mdash; a column is a week, a row is a weekday.
-        Height is <span class="code">log1p(count) / log1p(p98)</span>: the 98th percentile by
-        nearest rank rather than the maximum, because one very heavy day would otherwise press
-        the rest of the year flat into the floor. Colour is driven by that same normalised
-        height instead of GitHub&rsquo;s quartile bucket, so the two can never disagree with
-        each other.
-      </p>
-
-      <p class="prose" id="city-honesty">
-        <span class="u-sr">Loading the contribution figures.</span>
-      </p>
-
-      <dl class="ledger" id="city-ledger" aria-label="Contribution figures for the last twelve months"></dl>
-
-      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="city-tab-cap">
-        <table class="data" id="city-months">
-          <caption id="city-tab-cap">
-            Contributions by month across the calendar window, including private repositories
-            in aggregate. <span class="cap-note">Peak day is the busiest single day in that month.</span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Month</th>
-              <th scope="col" class="num">Contributions</th>
-              <th scope="col" class="num">Active days</th>
-              <th scope="col" class="num">Peak day</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <noscript><p class="note">The monthly table and the figures above are read from <code>data/contributions.json</code> with JavaScript. With scripting off, that file is still plain JSON you can open directly.</p></noscript>
-    </div>
-  </section>
-
-  <!-- 03 ─────────────────────────────────────────────────────────────────── -->
-  <section id="languages" class="sec" aria-labelledby="lang-h">
-    <div class="pane">
-      <p class="kicker"><span class="kicker__idx" aria-hidden="true">03</span>Language distribution</p>
-      <h2 id="lang-h" class="display display--sm">Languages</h2>
-
-      <p class="prose" id="lang-intro"><span class="u-sr">Loading the language figures.</span></p>
-
-      <p class="prose prose--tight">
-        The bars are <strong>log-scaled</strong>, and they have to be: one language holds well
-        over ninety percent of the bytes, so a linear bar is a single full-width block and
-        eleven invisible ones. The exact linear share is in the table below the bars, where a
-        number belongs. Repository count is printed next to each language on purpose &mdash; it
-        measures breadth, which is usually what you are actually trying to infer, and bytes
-        measure only how much was typed.
-      </p>
-
-      <div class="bars" id="lang-bars" aria-hidden="true"></div>
-
-      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="lang-tab-cap">
-        <table class="data" id="lang-table">
-          <caption id="lang-tab-cap">
-            Bytes of source per language across every non-fork repository owned by this
-            account, public and private, with vendored third-party source excluded.
-            <span class="cap-note">Markup, notebooks and build files are not counted as languages.</span>
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">Language</th>
-              <th scope="col" class="num">Bytes</th>
-              <th scope="col" class="num">Share</th>
-              <th scope="col" class="num">Repositories</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-
-      <noscript><p class="note">The language table is read from <code>data/languages.json</code> with JavaScript.</p></noscript>
-    </div>
-  </section>
-
-  <!-- 04 ─────────────────────────────────────────────────────────────────── -->
   <section id="systems" class="sec" aria-labelledby="sys-h">
     <div class="pane pane--wide">
-      <p class="kicker"><span class="kicker__idx" aria-hidden="true">04</span>Systems in orbit</p>
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">02</span>Systems in orbit</p>
       <h2 id="sys-h" class="display display--sm">Systems</h2>
 
       <p class="prose">
@@ -277,6 +191,92 @@
         </li>
         <!-- sync:cases:end -->
       </ol>
+    </div>
+  </section>
+
+  <!-- 03 ─────────────────────────────────────────────────────────────────── -->
+  <section id="city" class="sec" aria-labelledby="city-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">03</span>Contribution city</p>
+      <h2 id="city-h" class="display display--sm">Contribution city</h2>
+
+      <p class="prose">
+        The twelve-month contribution calendar, extruded. One box per day on the same
+        53&nbsp;&times;&nbsp;7 grid GitHub uses &mdash; a column is a week, a row is a weekday.
+        Height is <span class="code">log1p(count) / log1p(p98)</span>: the 98th percentile by
+        nearest rank rather than the maximum, because one very heavy day would otherwise press
+        the rest of the year flat into the floor. Colour is driven by that same normalised
+        height instead of GitHub&rsquo;s quartile bucket, so the two can never disagree with
+        each other.
+      </p>
+
+      <p class="prose" id="city-honesty">
+        <span class="u-sr">Loading the contribution figures.</span>
+      </p>
+
+      <dl class="ledger" id="city-ledger" aria-label="Contribution figures for the last twelve months"></dl>
+
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="city-tab-cap">
+        <table class="data" id="city-months">
+          <caption id="city-tab-cap">
+            Contributions by month across the calendar window, including private repositories
+            in aggregate. <span class="cap-note">Peak day is the busiest single day in that month.</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Month</th>
+              <th scope="col" class="num">Contributions</th>
+              <th scope="col" class="num">Active days</th>
+              <th scope="col" class="num">Peak day</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <noscript><p class="note">The monthly table and the figures above are read from <code>data/contributions.json</code> with JavaScript. With scripting off, that file is still plain JSON you can open directly.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 04 ─────────────────────────────────────────────────────────────────── -->
+  <section id="languages" class="sec" aria-labelledby="lang-h">
+    <div class="pane">
+      <p class="kicker"><span class="kicker__idx" aria-hidden="true">04</span>Language distribution</p>
+      <h2 id="lang-h" class="display display--sm">Languages</h2>
+
+      <p class="prose" id="lang-intro"><span class="u-sr">Loading the language figures.</span></p>
+
+      <p class="prose prose--tight">
+        The bars are <strong>log-scaled</strong>, and they have to be: one language holds well
+        over ninety percent of the bytes, so a linear bar is a single full-width block and
+        eleven invisible ones. The exact linear share is in the table below the bars, where a
+        number belongs. Repository count is printed next to each language on purpose &mdash; it
+        measures breadth, which is usually what you are actually trying to infer, and bytes
+        measure only how much was typed.
+      </p>
+
+      <div class="bars" id="lang-bars" aria-hidden="true"></div>
+
+      <div class="tablewrap" tabindex="0" role="region" aria-labelledby="lang-tab-cap">
+        <table class="data" id="lang-table">
+          <caption id="lang-tab-cap">
+            Bytes of source per language across every non-fork repository owned by this
+            account, public and private, with vendored third-party source excluded.
+            <span class="cap-note">Markup, notebooks and build files are not counted as languages.</span>
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Language</th>
+              <th scope="col" class="num">Bytes</th>
+              <th scope="col" class="num">Share</th>
+              <th scope="col" class="num">Repositories</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <noscript><p class="note">The language table is read from <code>data/languages.json</code> with JavaScript.</p></noscript>
     </div>
   </section>
 

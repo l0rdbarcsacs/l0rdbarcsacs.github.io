@@ -905,22 +905,47 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
 }
 
 @media (max-width: 46rem) {
-  :root { --chrome-h: 3rem; }
-  .chrome { gap: 0.25rem; padding-inline: 1rem; }
-  .chrome__sub, .chrome__slash { display: none; }
-  .chrome__nav ul { gap: 0; }
-  .chrome__nav a { padding: 0.3rem clamp(0.15rem, 0.9vw, 0.35rem); }
-  .chrome__nav a span { display: none; }
-  .chrome__nav a i { display: inline; font-size: var(--t-xs); }
-  .chrome__toggle {
+  :root {
+    --chrome-row: 2.75rem;
+    --chrome-h: calc(2 * var(--chrome-row) + 2px);
+  }
+  .chrome {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: var(--chrome-row) calc(var(--chrome-row) + 1px);
+    gap: 0;
+    padding-inline: 0.75rem;
+  }
+  .chrome__brand { align-items: center; justify-self: start; min-block-size: var(--chrome-row); }
+  .chrome__nav {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
+    border-block-start: 1px solid var(--rule);
+    align-self: end;
+  }
+  .chrome__nav ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(2.75rem, auto));
+    gap: 0;
+  }
+  .chrome__nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: var(--chrome-row);
+    padding: 0;
+    font-size: var(--t-sm);
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+  .chrome__toggle:not([hidden]) {
     display: inline-flex;
     align-items: center;
-    flex: none;
-    min-block-size: 2.75rem;
-    padding-inline: 0.4rem;
+    min-block-size: var(--chrome-row);
+    padding-inline: 0.6rem;
     letter-spacing: 0.05em;
   }
-  .chrome__toggle:focus-visible { outline-offset: -3px; }
+  .chrome a:focus-visible { outline-offset: -3px; }
   .sec { min-height: 0; padding-block: clamp(4rem, 9vh, 7rem); }
   .sec--intro { padding-block-start: calc(var(--chrome-h) + 3.5rem); }
   .pane { padding-inline: clamp(1rem, 4vw, 1.5rem); }
@@ -928,6 +953,12 @@ code { font-family: inherit; color: var(--acc); font-size: var(--t-sm); }
   .ledger { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
   .profile-ledger { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ledger dd { font-size: 2rem; }
+  .links a { min-block-size: 2.75rem; }
+  .sysdet__case { display: flex; align-items: center; min-block-size: 2.75rem; }
+}
+
+@media (max-width: 22rem) {
+  .chrome__sub, .chrome__slash { display: none; }
 }
 
 /* ── Plain mode ───────────────────────────────────────────────────────────── */

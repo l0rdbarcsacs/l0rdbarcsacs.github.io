@@ -5,7 +5,7 @@
 
    Events dispatched on `document`, for the renderer to subscribe to:
      system:select   {id, index, system}   a system card was chosen
-     section:enter   {id, index}           a section reached the middle of the viewport
+     section:enter   {id, index}           a section passed the viewport's chapter line
      hud:ready       {contributions, languages, meta}
 */
 
@@ -94,7 +94,7 @@ async function getJSON(path) {
   return res.json()
 }
 
-/* ── 02 · Contribution city ────────────────────────────────────────────────── */
+/* ── 03 · Contribution city ────────────────────────────────────────────────── */
 
 /** The public/private split, derived only from fields that actually exist.
 
@@ -214,7 +214,7 @@ function renderCity(c) {
   }
 }
 
-/* ── 03 · Languages ────────────────────────────────────────────────────────── */
+/* ── 04 · Languages ────────────────────────────────────────────────────────── */
 
 function renderLanguages(data) {
   const langs = data.languages
@@ -270,7 +270,7 @@ function renderLanguages(data) {
   }
 }
 
-/* ── 04 · Systems ──────────────────────────────────────────────────────────── */
+/* ── 02 · Systems ──────────────────────────────────────────────────────────── */
 
 function renderSystems() {
   const list = $("#sys-tabs")
@@ -410,54 +410,39 @@ function renderFooter(meta) {
 /* ── Navigation state ──────────────────────────────────────────────────────── */
 
 function wireScrollspy() {
-  const ids = ["intro", "city", "languages", "systems", "rig"]
-  const links = new Map(ids.map(id => [id, document.querySelector(`[data-nav="${id}"]`)]))
-  const ticks = new Map(ids.map(id => [id, document.querySelector(`[data-rail="${id}"]`)]))
-  let active = null
+  const main = $("#main")
+  const chapters = Array.from(main.querySelectorAll(":scope > section[id]"), section => ({
+    section,
+    link: $(`[data-nav="${section.id}"]`),
+    tick: $(`[data-rail="${section.id}"]`),
+  }))
+  let active = -1
+  let frame = 0
 
-  const mark = id => {
-    if (id === active) return
-    active = id
-    for (const [key, a] of links) {
-      if (!a) continue
-      if (key === id) a.setAttribute("aria-current", "true")
-      else a.removeAttribute("aria-current")
-    }
-    for (const [key, t] of ticks) {
-      if (!t) continue
-      if (key === id) t.setAttribute("data-active", "")
-      else t.removeAttribute("data-active")
-    }
-    document.dispatchEvent(new CustomEvent("section:enter", {detail: {id, index: ids.indexOf(id)}}))
+  function sync() {
+    frame = 0
+    // Match the scene's viewport anchor: a tall chapter becomes current when
+    // its start crosses the line, rather than when its centre gets close.
+    const line = window.innerHeight * 0.42
+    let index = 0
+    while (index + 1 < chapters.length && chapters[index + 1].section.getBoundingClientRect().top <= line)
+      index++
+    if (index === active) return
+
+    chapters[active]?.link?.removeAttribute("aria-current")
+    chapters[active]?.tick?.removeAttribute("data-active")
+    const {section, link, tick} = chapters[index]
+    link?.setAttribute("aria-current", "true")
+    tick?.setAttribute("data-active", "")
+    active = index
+    document.dispatchEvent(new CustomEvent("section:enter", {detail: {id: section.id, index}}))
   }
 
-  if (!("IntersectionObserver" in window)) {
-    mark("intro")
-    return
-  }
-
-  const io = new IntersectionObserver(entries => {
-    // Whichever qualifying section is nearest the middle of the viewport wins;
-    // taking the last entry in the callback picks arbitrarily when two cross at
-    // once, which shows up as the rail flickering on a fast scroll.
-    const mid = window.innerHeight / 2
-    let best = null, bestD = Infinity
-    for (const s of ids.map(i => document.getElementById(i))) {
-      if (!s) continue
-      const r = s.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > window.innerHeight) continue
-      const d = Math.abs(r.top + r.height / 2 - mid)
-      if (d < bestD) { bestD = d; best = s.id }
-    }
-    if (best) mark(best)
-    void entries
-  }, {rootMargin: "-40% 0px -40% 0px", threshold: [0, 0.01, 0.5, 1]})
-
-  for (const id of ids) {
-    const node = document.getElementById(id)
-    if (node) io.observe(node)
-  }
-  mark("intro")
+  const queue = () => { if (!frame) frame = requestAnimationFrame(sync) }
+  window.addEventListener("scroll", queue, {passive: true})
+  window.addEventListener("resize", queue, {passive: true})
+  if (typeof ResizeObserver === "function") new ResizeObserver(queue).observe(main)
+  sync()
 }
 
 /* ── Header telemetry ──────────────────────────────────────────────────────── */
@@ -465,6 +450,7 @@ function wireScrollspy() {
 function wireTelemetry() {
   const out = $("#telemetry")
   if (!out) return
+  out.hidden = false
 
   if (root.dataset.mode !== "full") {
     const reason = window.__plain?.reason ?? "plain"

@@ -54,8 +54,8 @@
                      stylesheet has not already made it `position: fixed`.
      sections        elements matching `[data-section]`, in document order. The
                      attribute VALUE snaps that section to a stage when it is one
-                     of: intro|hero|core, city|contrib|contributions,
-                     languages|lang|galaxy, systems|orbit, rig|timeline|about|
+                     of: intro|hero|core, systems|orbit, city|contrib|contributions,
+                     languages|lang|galaxy, rig|timeline|about|
                      contact. Unrecognised or absent values are distributed
                      evenly. Falls back to `main > section`, then `section`, then
                      to raw scroll fraction.
@@ -153,15 +153,16 @@ function hexToRgb(hex) {
 
 /* ── Stage model ─────────────────────────────────────────────────────────── */
 
-const STAGE_NAMES = ["intro", "city", "languages", "systems", "rig"]
+const STAGE_NAMES = ["intro", "systems", "city", "languages", "rig"]
 const STAGES = STAGE_NAMES.length
+const SYSTEMS_STAGE = STAGE_NAMES.indexOf("systems")
 
 const STAGE_ALIASES = {
-  intro: 0, hero: 0, core: 0, boot: 0,
-  city: 1, contrib: 1, contributions: 1, calendar: 1,
-  languages: 2, lang: 2, galaxy: 2, stack: 2,
-  systems: 3, orbit: 3, projects: 3, work: 3,
-  rig: 4, timeline: 4, about: 4, contact: 4, end: 4,
+  hero: "intro", core: "intro", boot: "intro",
+  orbit: "systems", projects: "systems", work: "systems",
+  contrib: "city", contributions: "city", calendar: "city",
+  lang: "languages", galaxy: "languages", stack: "languages",
+  timeline: "rig", about: "rig", contact: "rig", end: "rig",
 }
 
 /* ── Choreography ────────────────────────────────────────────────────────────
@@ -169,48 +170,33 @@ const STAGE_ALIASES = {
    top of the intro, 5 at the bottom of the last section. Section k occupies
    [k, k+1).
 
-   The camera tracks are the load-bearing ones. They descend continuously —
-   radius 60 → 13.5, elevation 1.15 rad → 0.20 rad — so the whole page is one
-   uninterrupted move from "high above an empty field" to "skimming the city" to
-   "inside the orbit". There is no cut anywhere in this table, and the values are
-   damped on top of it, so even a jump-scroll to an anchor arrives as a glide.
+   Approach the orbit first, then pull back and turn close to face-on before the
+   53-unit city rises. Starting the city at the orbit's distance and angle
+   puts the camera inside the slab. Leave that tight framing for the low pass
+   as the city fades into Languages. Damping turns anchor jumps into glides. */
 
-   THE AZIMUTH OVER THE CITY IS SMALL ON PURPOSE, and this was got wrong first
-   time. CONTRIBUTION CITY is 53 world units long and 7 deep. At an azimuth of
-   0.64 rad the eye's own x lands at 15.7 — INSIDE the slab — so the camera ends
-   up standing over the middle of its own subject, the near end falls out of the
-   bottom-right corner, the far end vanishes to a point, and half the frame is
-   empty black. A long, shallow subject has to be shot close to face-on: the
-   azimuth stays under ~0.5 rad for the whole city stage and only opens up once
-   the towers have started to fade, when it is turning to face the orbit instead.
-
-   The radii follow from the same geometry. At a 50° vertical fov and a 16:9
-   frame the visible half-width is 0.83x the camera distance, so a 26.5-unit half
-   slab needs ~32 units to fit whole and less than that to overflow the frame
-   deliberately — which is exactly what the low pass at p=2.4 is doing. */
-
-const CAM_AZ = [[0, 0.16], [1.15, 0.24], [1.6, 0.34], [2.0, 0.46], [2.4, 0.62], [2.8, 0.80], [3.2, 1.05], [4, 1.35], [5, 1.75]]
-const CAM_EL = [[0, 1.15], [1.15, 0.78], [1.6, 0.52], [2.0, 0.26], [2.4, 0.19], [2.8, 0.34], [3.2, 0.66], [4, 0.52], [5, 0.66]]
-const CAM_RAD = [[0, 60], [1.15, 47], [1.6, 41], [2.0, 34], [2.4, 28], [2.8, 22], [3.2, 15.5], [4, 15.0], [5, 18]]
-const CAM_TY = [[0, 2.2], [1.15, 1.6], [2.0, 1.0], [2.6, 0.7], [3.2, 0.0], [5, 0.0]]
+const CAM_AZ = [[0, 0.16], [0.55, 0.38], [1.05, 1.05], [1.65, 1.22], [2.1, 0.24], [2.6, 0.34], [3, 0.46], [3.4, 0.62], [3.8, 0.8], [5, 1.75]]
+const CAM_EL = [[0, 1.15], [0.55, 0.9], [1.05, 0.66], [1.65, 0.52], [2.1, 0.78], [2.6, 0.52], [3, 0.26], [3.4, 0.19], [3.8, 0.34], [5, 0.66]]
+const CAM_RAD = [[0, 60], [0.55, 47], [1.05, 15.5], [1.65, 15], [2.1, 47], [2.6, 41], [3, 34], [3.4, 28], [3.8, 22], [5, 18]]
+const CAM_TY = [[0, 2.2], [0.55, 1.6], [1.05, 0], [1.65, 0], [2.1, 1.6], [3, 1], [3.6, 0.7], [4.2, 0]]
 
 /* Lateral offset of the look-at point. Zero for the city, which is symmetric and
    fills the frame anyway; negative through the orbit stage, which pushes the
    whole system right of centre and leaves the left third for the section's own
    type — the same composition the hero uses. */
-const CAM_TX = [[0, 0], [2.6, 0], [3.2, -1.7], [4.1, -1.2], [5, 0]]
+const CAM_TX = [[0, 0], [0.55, 0], [1.05, -1.7], [1.65, -1.2], [2.1, 0]]
 
 /* Scene weights. Every pair overlaps — no scene reaches 0 before its successor
    has started, which is what keeps the transitions dissolves rather than cuts. */
 const A_CORE = [[0, 1], [0.45, 1], [1.15, 0], [3.75, 0], [4.35, 1], [5, 1]]
 const A_RINGS = [[0, 1], [0.5, 1], [1.2, 0], [3.7, 0], [4.3, 0.95], [5, 0.95]]
-const A_CITY = [[0, 0], [0.55, 0], [1.15, 1], [2.3, 1], [2.95, 0]]
-const A_ORBIT = [[0, 0], [2.45, 0], [3.1, 1], [4.05, 1], [4.6, 0]]
+const A_ORBIT = [[0, 0], [0.55, 0], [1.05, 1], [1.68, 1], [2.11, 0]]
+const A_CITY = [[0, 0], [1.82, 0], [2.15, 1], [3.3, 1], [3.95, 0]]
 
 /* CONTRIBUTION CITY's build-in, and its retreat: the towers sink back to a
    quarter height as the camera leaves, so the city recedes as geometry and not
    only as opacity. */
-const CITY_RISE = [[0, 0], [0.6, 0], [1.3, 1], [2.25, 1], [2.95, 0.3], [5, 0.22]]
+const CITY_RISE = [[0, 0], [1.82, 0], [2.3, 1], [3.25, 1], [3.95, 0.3], [5, 0.22]]
 
 /* THE CORE dissolves back toward its nebula as you leave the intro — the same
    morph the hero loop uses, driven by scroll instead of by a clock — and
@@ -229,7 +215,7 @@ const CORE_ZOOM = [[0, 1], [1, 0.7], [3.9, 0.5], [4.5, 0.86], [5, 0.9]]
    371 solid, flat-shaded boxes whose tops already carry an emissive term, and at
    full bloom the tallest weeks clip to white and take the colour ramp with them.
    Half the bloom keeps the towers reading as green at both ends of the ramp. */
-const BLOOM_GAIN = [[0, 1], [0.9, 1], [1.3, 0.5], [2.5, 0.5], [3.0, 1], [5, 1]]
+const BLOOM_GAIN = [[0, 1], [1.9, 1], [2.3, 0.5], [3.5, 0.5], [4, 1], [5, 1]]
 
 const FOV = 0.87            // 50°
 const LOOP = 26             // seconds; the hero's periodic terms wrap on this
@@ -382,14 +368,14 @@ async function boot() {
     metrics = sectionEls.map((el, i) => {
       const r = el.getBoundingClientRect()
       const name = (el.dataset.section || el.id || "").toLowerCase().split(/[\s_-]/)[0]
-      const alias = STAGE_ALIASES[name]
+      const stage = STAGE_NAMES.indexOf(STAGE_ALIASES[name] ?? name)
       return {
         top: r.top + y,
         height: Math.max(1, r.height),
         // A named section pins itself to its stage; unnamed ones are spread
         // evenly across the remaining domain, so a five-section page with no
         // attributes still choreographs correctly.
-        stage: Number.isInteger(alias) ? alias : (i * STAGES) / Math.max(1, sectionEls.length),
+        stage: stage >= 0 ? stage : (i * STAGES) / Math.max(1, sectionEls.length),
       }
     })
   }
@@ -426,6 +412,7 @@ async function boot() {
   let ptrDY = 0
   let selected = null
   let hovered = null
+  let orbitPickable = false
   let lastViewProj = null
 
   function select(id) {
@@ -436,6 +423,7 @@ async function boot() {
     document.dispatchEvent(new CustomEvent("scene:select", {
       detail: {id, system: id ? SYSTEMS.find(s => s.id === id) || null : null},
     }))
+    if (reduced.matches && scene.ready) settleOnce()
   }
 
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -454,6 +442,7 @@ async function boot() {
   let camTx = trackAt(CAM_TX, p)
   let t = 0
   let stageIndex = Math.min(STAGES - 1, Math.floor(p))
+  scene.stage = STAGE_NAMES[stageIndex]
   let stageChangedAt = -10
   let grainFrame = 0
 
@@ -567,11 +556,15 @@ async function boot() {
     const aOrbit = trackAt(A_ORBIT, p)
     const rise = trackAt(CITY_RISE, p)
 
-    // Halo tint: full phosphor everywhere except across the languages transit.
-    // The window is tight — it opens as the city starts to recede and is shut
-    // again before SYSTEMS ORBIT arrives, which has its own five colours and
-    // does not want a blue wash behind them.
-    const langMix = smooth(1.7, 2.4, p) * (1 - smooth(2.7, 3.15, p))
+    orbitPickable = stageIndex === SYSTEMS_STAGE && aOrbit >= 0.35
+    if (!orbitPickable && hovered) {
+      hovered = null
+      root.dataset.systemHover = ""
+    }
+
+    // The language tint comes up as the city recedes, then yields to the
+    // original phosphor as the core re-forms for Rig.
+    const langMix = smooth(2.7, 3.4, p) * (1 - smooth(3.7, 4.15, p))
     for (let i = 0; i < 3; i++)
       bgPal.bgGlow[i] = haloBase[i] + (langRgb[i] - haloBase[i]) * langMix * 0.55
 
@@ -769,13 +762,7 @@ async function boot() {
   window.addEventListener("pointermove", e => {
     ptrX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1
     ptrY = 1 - (e.clientY / Math.max(1, window.innerHeight)) * 2
-    if (!lastViewProj || trackAt(A_ORBIT, p) < 0.35) {
-      if (hovered) {
-        hovered = null
-        root.dataset.systemHover = ""
-      }
-      return
-    }
+    if (!orbitPickable) return
     const id = orbit.pick(ptrX, ptrY, lastViewProj)
     if (id !== hovered) {
       hovered = id
@@ -784,7 +771,7 @@ async function boot() {
   }, {passive: true})
 
   window.addEventListener("click", e => {
-    if (!lastViewProj || trackAt(A_ORBIT, p) < 0.35) return
+    if (!orbitPickable) return
     // Never swallow a real interaction: the canvas is pointer-events:none and
     // this listener only reads.
     if (e.target instanceof Element && e.target.closest("a,button,input,select,textarea,[role=button]")) return

@@ -88,19 +88,20 @@ const canvas = document.getElementById("scene")
 if (mode === "plain")
   canvas?.remove()
 
-/* The switch. It is a real link with a real href so it works before this script
-   runs and without JavaScript at all; the click handler only exists to record
-   the choice before the navigation takes it away. */
+/* The mode switch is only available with scripting. Keep it a regular link
+   so a reload preserves the current chapter, including a direct deep link. */
 const toggle = document.getElementById("mode-toggle")
 const label = document.getElementById("mode-toggle-label")
 if (toggle && label) {
   const next = mode === "plain" ? "full" : "plain"
   const url = new URL(location.href)
   url.searchParams.set("plain", next === "plain" ? "1" : "0")
-  url.hash = ""
-  toggle.href = `${url.pathname}${url.search}`
+  const updateHref = () => { toggle.href = `${url.pathname}${url.search}${location.hash}` }
+  updateHref()
+  window.addEventListener("hashchange", updateHref)
   label.textContent = next === "plain" ? "Plain text" : "Full graphics"
   toggle.addEventListener("click", () => store(next))
+  toggle.hidden = false
 }
 
 /* Read by hud.mjs for the header telemetry line, and by anything else that
